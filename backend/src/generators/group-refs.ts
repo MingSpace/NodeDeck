@@ -13,6 +13,19 @@ export const GROUP_BUILTIN_POLICIES: ReadonlySet<string> = new Set([
   "REJECT-TINYGIF",
 ]);
 
+/**
+ * Surge Ponte 的设备策略 `DEVICE:<设备名>`(manual.nssurge.com/features/ponte.html)。
+ * 设备名来自客户端的 iCloud 设备列表,NodeDeck 无从校验,按客户端专属策略原样保留。
+ * 可以作为 fallback / select 组成员(Surge Mac 6.x 实测:fallback 组里其它成员都不可用时
+ * 自动切到它,2026-11-23)。
+ */
+const DEVICE_POLICY_RE = /^DEVICE:\S/;
+
+/** group.proxies 里可以原样保留、不需要对应节点或组的成员:内置 policy 与 Ponte 设备策略。 */
+export function isGroupPassthroughPolicy(name: string): boolean {
+  return GROUP_BUILTIN_POLICIES.has(name) || DEVICE_POLICY_RE.test(name);
+}
+
 const PREVIEW_LIMIT = 5;
 
 function formatNameList(names: string[]): string {
@@ -27,8 +40,8 @@ function formatNameList(names: string[]): string {
 }
 
 /**
- * 校验 group.proxies 中的显式引用,把悬空引用(既不在节点池、不是当前启用的组名、也不是内置 policy)
- * 剔除并推 warning。专门解决"用户在 node_filter 里 include/exclude 把节点过滤掉,
+ * 校验 group.proxies 中的显式引用,把悬空引用(既不在节点池、不是当前启用的组名、也不是内置 policy /
+ * `DEVICE:` 设备策略)剔除并推 warning。专门解决"用户在 node_filter 里 include/exclude 把节点过滤掉,
  * 但 group.proxies 显式列着的节点名仍指向那些被过滤掉的节点"导致客户端报 'proxy not found'。
  *
  * 与 validateChain 的关系:
@@ -96,7 +109,7 @@ export function validateGroupRefs(
       if (
         validNodeNames.has(ref) ||
         activeGroupNames.has(ref) ||
-        GROUP_BUILTIN_POLICIES.has(ref)
+        isGroupPassthroughPolicy(ref)
       ) {
         kept.push(ref);
         continue;

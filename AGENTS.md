@@ -72,7 +72,7 @@ pnpm dev:verify              # agent 验证 UI 用:临时数据 + 假订阅 + �
 # 校验
 pnpm typecheck               # 全 workspace 类型检查
 pnpm lint                    # eslint 扁平配置(eslint.config.js),--max-warnings 0
-pnpm test                    # backend vitest run(56 个文件 / 870 个用例,约 3s)
+pnpm test                    # backend vitest run(56 个文件 / 871 个用例,约 3s)
 pnpm test:watch              # backend vitest watch
 
 # vitest 只装在 backend,root 没有 vitest bin —— `pnpm vitest ...` 会报
@@ -251,7 +251,7 @@ Surge 客户端  ──>  Hono 进程  ──>  YAML 文件 (data/)
   5. `resolveHiddenNodeNames` — `profile.hidden_nodes`(可选)命中的节点仍进 `[Proxy]`(所以 `chain_via` 指得到),但从 `resolveGroupMembers` 与 `buildGroupMemberIndex` 的 **selector 动态匹配**里剔除;`group.proxies` 显式点名保留。判定复用 `chain/apply.ts` 的 `matchesSelector`,但**全空 = 不隐藏**(与 chain selector 相反)
  6. `applyChainRules` — 写 `chain_via`;selector 支持按策略组成员(`include_groups`)/ 点名节点(`include_nodes`)圈定,两者 OR、与其余条件 AND,所需的「组 name → 成员节点名」索引由 `generators/group-members.ts` 的 `buildGroupMemberIndex` 在入口现算(与写进产物的组成员同源)。每条规则有 `enabled` 与 `mode`(`override` / `fill`);**一个节点只能有一条链**(Surge `underlying-proxy` 是每节点单值),命中多条以最靠前为准
   7. `validateChain` — node.chain_via 悬空引用降级 + 环检测
-  8. `validateGroupRefs` — group.proxies 显式列表的悬空节点剔除;区分两类诊断 — `nodeDangling`(被 node_filter 过滤的节点,节点池全空时聚合为 1 条总览,否则 per-group 截断为"前 5 个 + 和另外 X 个")与 `notImported`(系统中存在该 group yaml 但当前 profile.proxy_groups 没引入,文案明确指引到 Profile 编辑器加进来);组名 / DIRECT / REJECT 等内置 policy 一律保留
+  8. `validateGroupRefs` — group.proxies 显式列表的悬空节点剔除;区分两类诊断 — `nodeDangling`(被 node_filter 过滤的节点,节点池全空时聚合为 1 条总览,否则 per-group 截断为"前 5 个 + 和另外 X 个")与 `notImported`(系统中存在该 group yaml 但当前 profile.proxy_groups 没引入,文案明确指引到 Profile 编辑器加进来);组名 / DIRECT / REJECT 等内置 policy 一律保留;Ponte 设备策略 `DEVICE:<设备名>` 也原样保留(`isGroupPassthroughPolicy`,设备名由客户端解析,无从校验)
   9. 协议 builder 转 INI 行
 - ruleset 分发 **先按 `rs.type` 分大类**(remote_url / inline_list / geosite / geoip / surge_internal),再按 `surge_format` 决定细节;不要再回到"先看 format 再看 type"的旧顺序
 
@@ -281,7 +281,7 @@ Surge 客户端  ──>  Hono 进程  ──>  YAML 文件 (data/)
 
 ## Testing Strategy
 
-测试只在 backend 一侧(前端无测试)。当前基线:56 个文件 / 870 个用例,`pnpm test` 约 3 秒跑完。
+测试只在 backend 一侧(前端无测试)。当前基线:56 个文件 / 871 个用例,`pnpm test` 约 3 秒跑完。
 
 - **单元测试**(vitest): parsers / generators / chain / import / providers / notifications / auth / schemas / storage / userinfo / stats / refs / surge-modules
 - **协议矩阵 snapshot**: `tests/generators/protocol-matrix.test.ts` + `tests/generators/__fixtures__/protocol-matrix.ts`,每协议一份 Surge snapshot;改字段映射后用 `pnpm -F backend exec vitest run -u` 更新,review diff 时逐条比对上游文档

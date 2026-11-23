@@ -210,6 +210,29 @@ describe("generateSurgeConfig", () => {
     expect(warnings.some((w) => w.includes("Proxys") && w.includes("AD-01") && w.includes("移除了 1 个"))).toBe(true);
   });
 
+  it("group.proxies 里的 Ponte 设备策略 DEVICE:<名> 原样保留,不当悬空引用", () => {
+    const nodes: Node[] = [
+      { name: "Home-A", type: "trojan", server: "h.example.com", port: 443, password: "x", tls: true, tags: [] },
+    ];
+    const groups: ProxyGroup[] = [
+      { id: "home", name: "Home", type: "fallback", proxies: ["Home-A", "DEVICE:My-Mac", "DEVICE:"] },
+    ];
+    const warnings: string[] = [];
+    const out = generateSurgeConfig({
+      profile: baseProfile({ proxy_groups: ["home"] }),
+      nodes,
+      groups,
+      rules: [],
+      surgeModules: [],
+      warnings,
+    });
+    const line = out.split(/\r?\n/).find((l) => l.startsWith("Home = "))!;
+    expect(line).toMatch(/^Home = fallback,Home-A,DEVICE:My-Mac(,|$)/);
+    // 没有设备名的 `DEVICE:` 不是合法策略,照旧按悬空剔除
+    expect(warnings.some((w) => w.includes("Home") && w.includes('"DEVICE:"'))).toBe(true);
+    expect(warnings.some((w) => w.includes("DEVICE:My-Mac"))).toBe(false);
+  });
+
   it("filters group members by selector.include_region (whitelist)", () => {
     // include_region 白名单:只保留 node.region 命中的节点;region 未识别(undefined)的节点也排除。
     const nodes: Node[] = [

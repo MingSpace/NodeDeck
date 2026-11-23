@@ -2,7 +2,7 @@ import type { Node } from "../schemas/node.js";
 import type { ProxyGroup } from "../schemas/proxy-group.js";
 import type { RuleSet } from "../schemas/ruleset.js";
 import type { ChainPath } from "../chain/apply.js";
-import { GROUP_BUILTIN_POLICIES } from "./group-refs.js";
+import { GROUP_BUILTIN_POLICIES, isGroupPassthroughPolicy } from "./group-refs.js";
 import { resolveGroupMemberEntries, type GroupMemberOrigin } from "./group-members.js";
 
 /**
@@ -100,7 +100,7 @@ export function buildFlowGraph(input: BuildFlowGraphInput): FlowGraph {
       ? "group"
       : nodeNames.has(name)
         ? "node"
-        : GROUP_BUILTIN_POLICIES.has(name)
+        : isGroupPassthroughPolicy(name)
           ? "builtin"
           : "missing";
 
