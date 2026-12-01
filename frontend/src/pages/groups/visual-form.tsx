@@ -283,9 +283,23 @@ export function ProxyGroupVisualForm({ data, update }: Props) {
           <legend className="text-xs font-medium px-1">
             测速参数
             <span className="font-normal text-muted-foreground">
-              {data.type === "smart"
-                ? " · Smart 组只用超时"
-                : " · Surge 已废弃组级测试 URL,改在「全局配置」里设 proxy-test-url"}
+              {data.type === "smart" ? (
+                " · Smart 组只用超时"
+              ) : (
+                <>
+                  {" · Surge 已废弃组级测试 URL。全局改在 "}
+                  {/* 新标签页打开:当前弹窗里的未保存编辑不会因为跳走而丢失 */}
+                  <a
+                    href="/generals"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    通用预设
+                  </a>
+                  {" 的 proxy-test-url;只改某几个节点就在节点行上加 test-url=(静态节点)"}
+                </>
+              )}
             </span>
           </legend>
           <div className="grid grid-cols-2 gap-3">

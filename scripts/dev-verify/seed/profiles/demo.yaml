@@ -7,9 +7,11 @@ providers:
   - fake-meta
   - fake-b64
   - fake-flaky
+  - static-surge
 proxy_groups:
   - proxy
   - auto
+  - home
 rule_modules:
   - ref: cn-direct
     policy: DIRECT

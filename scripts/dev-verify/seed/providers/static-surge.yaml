@@ -1,0 +1,6 @@
+# Surge 格式的静态节点,节点行带 test-url:验证节点级测速 URL 能进订阅
+id: static-surge
+name: 自建回家
+type: inline
+content: |
+  Home-Hy2 = hysteria2, home.example.com, 443, password=pw, test-url=http://10.0.0.1, test-timeout=3
