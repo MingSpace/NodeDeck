@@ -62,6 +62,34 @@ Auto = url-test, A, B
     expect(node?.chain_via).toBe("Front");
   });
 
+  it("parses per-policy test-url / test-timeout / test-udp", () => {
+    const node = parseSurgeProxyLine(
+      "Home = hysteria2, home.example.com, 443, password=pw, test-url=http://10.0.0.1, test-timeout=3, test-udp=example.com@1.1.1.1",
+    );
+    expect(node).toMatchObject({
+      test_url: "http://10.0.0.1",
+      test_timeout: 3,
+      test_udp: "example.com@1.1.1.1",
+    });
+  });
+
+  it("drops invalid test-url / test-timeout instead of the whole node", () => {
+    const node = parseSurgeProxyLine(
+      "Home = trojan, home.example.com, 443, password=pw, test-url=not-a-url, test-timeout=120",
+    );
+    expect(node?.type).toBe("trojan");
+    expect(node?.test_url).toBeUndefined();
+    expect(node?.test_timeout).toBeUndefined();
+  });
+
+  it("keeps URL values through comment stripping (`://` is not a `//` comment)", () => {
+    const nodes = parseSurgeConf(
+      "[Proxy]\nHome = hysteria2, home.example.com, 443, password=pw, test-url=http://10.0.0.1 // 回家\n",
+    );
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0].test_url).toBe("http://10.0.0.1");
+  });
+
   it("parses hysteria2 salamander-password 单键写法(iOS 5.17+/Mac 6.4.3+ 现行格式)", () => {
     const node = parseSurgeProxyLine(
       "HY2 = hysteria2, hy2.example.com, 443, password=pw, salamander-password=sp, download-bandwidth=200",
