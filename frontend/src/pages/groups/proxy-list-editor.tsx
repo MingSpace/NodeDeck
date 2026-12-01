@@ -9,7 +9,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AlertTriangle, GripVertical, Info, Layers, Pin, PinOff, RefreshCw, Search, Trash2 } from "lucide-react";
+import { AlertTriangle, GripVertical, Info, Layers, MonitorSmartphone, Pin, PinOff, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +34,8 @@ export interface ProviderRef {
 // @business_rule: 与后端 backend/src/generators/group-refs.ts 的 GROUP_BUILTIN_POLICIES 保持同步。
 const BUILTIN_POLICIES = ["DIRECT", "REJECT", "REJECT-DROP", "REJECT-NO-DROP", "REJECT-TINYGIF"] as const;
 const BUILTIN_SET = new Set<string>(BUILTIN_POLICIES);
+// 与后端 group-refs.ts 的 DEVICE_POLICY_RE 保持同步:Ponte 设备策略由客户端按设备名解析,原样进订阅。
+const DEVICE_POLICY_RE = /^DEVICE:\S/;
 
 interface Props {
   proxies: string[];
@@ -81,7 +83,8 @@ interface Props {
 //   group-ref: 是已知策略组名 → 蓝色"策略组"标识, 属正常用法而非错误
 //   unknown: 既不是节点、也不是已知组名、也不是内置 policy → 橘色"未知引用" 警告
 //            (机场改名 / 节点被删 / 拼写错误)
-type RowClassification = "node-in" | "node-out" | "group-ref" | "unknown";
+//   device: Ponte 设备策略 `DEVICE:<设备名>` → 紫色"Ponte 设备"标识, 订阅里原样保留
+type RowClassification = "node-in" | "node-out" | "group-ref" | "device" | "unknown";
 
 export function ProxyListEditor({
   proxies: proxiesProp,
@@ -135,6 +138,7 @@ export function ProxyListEditor({
     if (candidateNamesSet.has(name) || BUILTIN_SET.has(name)) return "node-in";
     if (allPoolNodeNames.has(name)) return "node-out";
     if (candidateGroupNamesSet.has(name)) return "group-ref";
+    if (DEVICE_POLICY_RE.test(name)) return "device";
     return "unknown";
   };
 
@@ -812,6 +816,16 @@ function SortableRow({
         >
           <Layers className="h-3 w-3" />
           策略组
+        </Badge>
+      )}
+      {!isSpecial && classification === "device" && (
+        <Badge
+          variant="outline"
+          className="text-xs text-violet-700 dark:text-violet-300 border-violet-500/50 bg-violet-500/10 gap-1 shrink-0"
+          title="Surge Ponte 设备策略:经 Ponte 连到这台设备再出站。设备名由客户端按 iCloud 设备列表解析,NodeDeck 无法校验,订阅里原样保留。"
+        >
+          <MonitorSmartphone className="h-3 w-3" />
+          Ponte 设备
         </Badge>
       )}
       {!isSpecial && classification === "unknown" && (

@@ -1,0 +1,7 @@
+# fallback 组以 Ponte 设备策略兜底:验证 DEVICE:<设备名> 显示为「Ponte 设备」而不是「未知引用」
+id: home
+name: Home
+type: fallback
+proxies:
+  - Home-Hy2
+  - DEVICE:Demo-Mac
