@@ -32,6 +32,9 @@
 | `tfo` | `tfo=bool` | `tfo: bool` | [CS] |
 | `mptcp` | — | `mptcp: bool` | [in],Surge 无 per-node mptcp,生成时丢弃 |
 | `alpn` | `alpn=h3`(可重复) | `alpn: [h3]` | [CS],写法不同;Surge 端 `alpn=` 需 iOS 5.20.0+ / Mac 6.7.0+ |
+| `test_url` | `test-url=` | — | [S],节点级测速 URL,覆盖 `[General] proxy-test-url`;Surge `.conf` 输入里写了才读,不是合法 URL 时丢弃该键 |
+| `test_timeout` | `test-timeout=`(秒) | — | [S],节点级测速超时,覆盖全局 `test-timeout`;输入只收 1–60 的整数 |
+| `test_udp` | `test-udp=` | — | [S],节点级 UDP 测速,`hostname@dns-server` 形式 |
 
 ### SNI:输入侧两套键名
 

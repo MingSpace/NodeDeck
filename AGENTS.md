@@ -72,7 +72,7 @@ pnpm dev:verify              # agent 验证 UI 用:临时数据 + 假订阅 + �
 # 校验
 pnpm typecheck               # 全 workspace 类型检查
 pnpm lint                    # eslint 扁平配置(eslint.config.js),--max-warnings 0
-pnpm test                    # backend vitest run(56 个文件 / 871 个用例,约 3s)
+pnpm test                    # backend vitest run(56 个文件 / 874 个用例,约 3s)
 pnpm test:watch              # backend vitest watch
 
 # vitest 只装在 backend,root 没有 vitest bin —— `pnpm vitest ...` 会报
@@ -281,7 +281,7 @@ Surge 客户端  ──>  Hono 进程  ──>  YAML 文件 (data/)
 
 ## Testing Strategy
 
-测试只在 backend 一侧(前端无测试)。当前基线:56 个文件 / 871 个用例,`pnpm test` 约 3 秒跑完。
+测试只在 backend 一侧(前端无测试)。当前基线:56 个文件 / 874 个用例,`pnpm test` 约 3 秒跑完。
 
 - **单元测试**(vitest): parsers / generators / chain / import / providers / notifications / auth / schemas / storage / userinfo / stats / refs / surge-modules
 - **协议矩阵 snapshot**: `tests/generators/protocol-matrix.test.ts` + `tests/generators/__fixtures__/protocol-matrix.ts`,每协议一份 Surge snapshot;改字段映射后用 `pnpm -F backend exec vitest run -u` 更新,review diff 时逐条比对上游文档

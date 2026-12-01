@@ -46,16 +46,18 @@ function extractSection(text: string, sectionName: string): string | null {
 
 function stripComment(line: string): string {
   // Surge supports # ; // comments. Also `//` mid-line
+  // 但 URL 值(如 `test-url=http://…`)里的 `://` 不是注释起点,否则 `http:` 之后整段被吞。
   const idx = (() => {
     const candidates = ["#", ";", "//"];
     let min = -1;
     for (const c of candidates) {
-      const i = line.indexOf(c);
-      if (i >= 0 && (min < 0 || i < min)) {
+      for (let i = line.indexOf(c); i >= 0; i = line.indexOf(c, i + 1)) {
+        if (c === "//" && line[i - 1] === ":") continue;
         // ensure not inside quotes
         const before = line.slice(0, i);
         const dquotes = (before.match(/"/g) ?? []).length;
-        if (dquotes % 2 === 0) min = i;
+        if (dquotes % 2 === 0 && (min < 0 || i < min)) min = i;
+        break;
       }
     }
     return min;
@@ -109,6 +111,11 @@ export function parseSurgeProxyLine(line: string): Node | null {
       : params["shadow-tls-version"] === "2"
         ? (2 as const)
         : undefined,
+    // 节点级测速覆盖(per-policy test-url / test-timeout / test-udp)。取值不合 nodeSchema 时丢掉该键,
+    // 不能让一个坏参数拖垮整个节点。
+    test_url: params["test-url"] && URL.canParse(params["test-url"]) ? params["test-url"] : undefined,
+    test_timeout: parseTestTimeout(params["test-timeout"]),
+    test_udp: params["test-udp"],
     tags: [],
   } satisfies Partial<Node>;
 
@@ -342,6 +349,13 @@ function parseBool(v: string | undefined): boolean | undefined {
   if (l === "true" || l === "1" || l === "yes") return true;
   if (l === "false" || l === "0" || l === "no") return false;
   return undefined;
+}
+
+/** Surge `test-timeout` 单位为秒;nodeSchema 只收 1–60 的整数,其余视为未设置。 */
+function parseTestTimeout(v: string | undefined): number | undefined {
+  if (v === undefined || !/^\d+$/.test(v.trim())) return undefined;
+  const n = parseInt(v, 10);
+  return n >= 1 && n <= 60 ? n : undefined;
 }
 
 function parseSurgeHeaders(s: string | undefined): Record<string, string> {
