@@ -6,6 +6,7 @@ import { BasicSection } from "./sections/basic";
 import { DnsSection } from "./sections/dns";
 import { MitmSection } from "./sections/mitm";
 import { MtprotoSection } from "./sections/mtproto";
+import { PonteSection } from "./sections/ponte";
 import { HostsSection, HttpApiSection, OtherOptionsSection } from "./sections/misc";
 import { SsidSection } from "./sections/ssid";
 import { TunnelScopeSection } from "./sections/tunnel-scope";
@@ -40,6 +41,9 @@ export function GeneralPresetVisualForm({ data, update }: Props) {
           </SubCollapsible>
           <SubCollapsible title="MTProto (Telegram 代理)" icon={<Send className="h-3.5 w-3.5" />}>
             <MtprotoSection data={data} update={update} />
+          </SubCollapsible>
+          <SubCollapsible title="Ponte 中继代理" icon={<Network className="h-3.5 w-3.5" />}>
+            <PonteSection data={data} update={update} />
           </SubCollapsible>
           <SubCollapsible title="网络环境设置 (Subnet Settings)" icon={<Wifi className="h-3.5 w-3.5" />}>
             <SsidSection data={data} update={update} />

@@ -122,6 +122,31 @@ export function generateSurgeConfig(input: SurgeGenerateInput): string {
     }
   }
 
+  // [Ponte] — 本机 Ponte 的 UDP 中继代理(见 schemas/general-preset.ts 的 ponteSchema)。
+  // 代理名写错时 Surge 照样加载,只在运行时报「Ponte 使用了未知代理」,`surge-cli -c` 也查不出,
+  // 所以这里对照最终产物里的节点名 / 组名校验:不认识的键跳过 + warning。
+  if (general?.ponte) {
+    const known = new Set([...filteredNodes.map((n) => n.name), ...sanitizedGroups.map((g) => g.name)]);
+    const ponteLines: string[] = [];
+    for (const [field, key] of [
+      ["server_proxy_name", "server-proxy-name"],
+      ["client_proxy_name", "client-proxy-name"],
+    ] as const) {
+      const name = general.ponte[field];
+      if (name === undefined) continue;
+      if (!known.has(name)) {
+        input.warnings.push(`Ponte ${key} 指向的「${name}」不在本订阅的节点或策略组里,已跳过该项`);
+        continue;
+      }
+      ponteLines.push(`${key} = ${name}`);
+    }
+    if (ponteLines.length > 0) {
+      lines.push("[Ponte]");
+      lines.push(...ponteLines);
+      lines.push("");
+    }
+  }
+
   // [Proxy]
   // wireguard 走特殊路径:[Proxy] 段只放 `name = wireguard, section-name=<id>` 一行,
   // 密钥 / 自身 IP / peer 写在文件后面单独的 [WireGuard <id>] 段。

@@ -610,6 +610,47 @@ describe("protocol matrix snapshot", () => {
     expect(warnings.some((w) => w.includes("MTProto"))).toBe(true);
   });
 
+  it("[Ponte] 段:代理名对照最终节点/组名,认识的输出、不认识的跳过 + warning", () => {
+    const general = generalPresetSchema.parse({
+      id: "g3",
+      name: "G3",
+      ponte: { server_proxy_name: "Relay", client_proxy_name: "Not-Exist" },
+    });
+    const nodes: Node[] = [
+      { name: "Relay", type: "ss", server: "relay.example.com", port: 8388, cipher: "aes-128-gcm", password: "p", tags: [] },
+    ];
+    const warnings: string[] = [];
+    const surge = generateSurgeConfig({
+      profile: emptyProfile(),
+      nodes,
+      groups: [],
+      rules: [],
+      surgeModules: [],
+      general,
+      warnings,
+    });
+    expect(surge).toMatch(/^\[Ponte\]\nserver-proxy-name = Relay\n\n/m);
+    // WARN 注释里会出现键名,这里断言的是"没有独立的配置行"
+    expect(surge).not.toMatch(/^client-proxy-name/m);
+    expect(warnings.some((w) => w.includes("client-proxy-name") && w.includes("Not-Exist"))).toBe(true);
+  });
+
+  it("[Ponte] 两项都不认识 → 不输出段头", () => {
+    const general = generalPresetSchema.parse({ id: "g4", name: "G4", ponte: { server_proxy_name: "Nope" } });
+    const warnings: string[] = [];
+    const surge = generateSurgeConfig({
+      profile: emptyProfile(),
+      nodes: [],
+      groups: [],
+      rules: [],
+      surgeModules: [],
+      general,
+      warnings,
+    });
+    expect(surge).not.toMatch(/^\[Ponte\]$/m);
+    expect(warnings).toHaveLength(1);
+  });
+
   it("Surge wireguard 节点带 chain_via 时发 warning(Surge 不支持 wg 叠 underlying-proxy)", () => {
     const node: Node = {
       name: "WG-Chained",
