@@ -68,4 +68,9 @@ export interface GeneralPresetData {
     ipv6?: boolean;
     dc_config_url?: string;
   };
+  // 与 backend/src/schemas/general-preset.ts 的 ponteSchema 保持同步
+  ponte?: {
+    server_proxy_name?: string;
+    client_proxy_name?: string;
+  };
 }

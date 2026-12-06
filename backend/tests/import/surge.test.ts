@@ -320,6 +320,20 @@ dc-config-url = https://example.com/dc.json
     });
   });
 
+  it("parses [Ponte] section (Surge 界面写的 `key= value` 形式)", () => {
+    const text = `
+[General]
+loglevel = notify
+
+[Ponte]
+client-proxy-name= Relay-Client
+server-proxy-name= Relay-Server
+bogus-key = x
+`;
+    const r = importSurgeConf(text);
+    expect(r.general?.ponte).toEqual({ server_proxy_name: "Relay-Server", client_proxy_name: "Relay-Client" });
+  });
+
   // 回归: Surge 配置里常见 `DIRECT = direct` 伪节点会被解析成 port=0,
   // 让 nodeSchema 校验失败,导致 /api/import/commit 整个 500。
   // 现在直接跳过这种伪节点,并通过 warning 告知用户。

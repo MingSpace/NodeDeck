@@ -62,6 +62,21 @@ const mtprotoSchema = z
   .optional();
 
 /**
+ * Surge [Ponte] 段:本机 Ponte 用哪个代理做 UDP 中继。值是 [Proxy] 里的代理名(或策略组名)。
+ * - `server_proxy_name`:Surge Mac 作 Ponte 服务端时,「代理 NAT 穿透」信道经这个代理对外提供入口
+ *   (代理须支持 Full Cone UDP 转发)。只有本机服务端的接入方式里勾了代理 NAT 穿透才会用到;
+ *   接入方式是本机设置、不在 profile 里,所以同一份 profile 下发给多台设备也安全。
+ * - `client_proxy_name`:作客户端连别的 Ponte 设备时,经这个代理去连(界面里叫「客户端中继代理」)。
+ * 手册没有收录这个段;段名与键名以 Surge Mac 6.13 界面实际写进 profile 的内容为准(2026-12 实测)。
+ */
+const ponteSchema = z
+  .object({
+    server_proxy_name: z.string().min(1).optional(),
+    client_proxy_name: z.string().min(1).optional(),
+  })
+  .optional();
+
+/**
  * Surge Subnet Settings —— "在匹配的网络下套用一组设置"。段名为兼容历史仍叫 `[SSID Setting]`,
  * 官方文档已改称 Subnet Settings(https://manual.nssurge.com/features/subnet-settings.html)。
  *
@@ -150,6 +165,7 @@ const generalPresetBaseSchema = z.object({
   dns: dnsSchema,
   mitm: mitmSchema,
   mtproto: mtprotoSchema, // Telegram MTProto 入站代理
+  ponte: ponteSchema, // Ponte 中继代理
 });
 
 /** 只有在 `include-all-networks = true` 时才生效的隧道范围子开关 → 对应 Surge key 名 */

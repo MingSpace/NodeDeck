@@ -55,6 +55,11 @@ export function importSurgeConf(text: string, fileName?: string): SurgeImportRes
     general.mtproto = mtprotoFromText;
   }
 
+  const ponteFromText = parsePonteSection(text);
+  if (general && ponteFromText) {
+    general.ponte = ponteFromText;
+  }
+
   const manualNodes = annotateNodes(parseSurgeConf(text));
 
   const directSkipped = countDirectPseudoNodes(text);
@@ -249,6 +254,27 @@ function parseMtprotoSection(text: string): GeneralPreset["mtproto"] | undefined
     ipv6: kv.ipv6 === "true" ? true : kv.ipv6 === "false" ? false : undefined,
     dc_config_url: kv["dc-config-url"],
   };
+}
+
+/**
+ * 解析 Surge `[Ponte]` 段(server-proxy-name / client-proxy-name),与 generator 端对称。
+ * 只认这两个键;Surge 界面写的是 `key= value`(等号前没空格),两种写法都接受。
+ */
+function parsePonteSection(text: string): GeneralPreset["ponte"] | undefined {
+  const body = extractSection(text, "Ponte");
+  if (!body) return undefined;
+  const result: NonNullable<GeneralPreset["ponte"]> = {};
+  for (const raw of body.split(/\r?\n/)) {
+    const line = stripComment(raw).trim();
+    const idx = line.indexOf("=");
+    if (idx <= 0) continue;
+    const key = line.slice(0, idx).trim();
+    const value = line.slice(idx + 1).trim();
+    if (!value) continue;
+    if (key === "server-proxy-name") result.server_proxy_name = value;
+    else if (key === "client-proxy-name") result.client_proxy_name = value;
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
 }
 
 type SsidRule = NonNullable<GeneralPreset["ssid_rules"]>[number];
